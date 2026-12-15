@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="說書房V2">
+<title>說書房 V2</title>
+<style>
+:root{--bg:#151515;--card:#1d1d20;--line:#2b2b2f;--line2:#3c3c41;--text:#ececec;--dim:#9a9aa1;--acc:#d9913a;--ink:#1a1206;--red:#ff6b6b;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,"PingFang TC",sans-serif}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+header h1{flex:1;font-size:17px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+main{position:relative;flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+footer{position:relative;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select{font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:1px solid var(--line2);border-radius:12px;padding:6px 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,transform .1s,border-color .15s,color .15s}
+button:active{transform:scale(.96);background:rgba(255,255,255,.08)}
+button.primary{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:600}
+button.primary:active{background:#e6a557}
+button.danger{color:var(--red);border-color:rgba(255,107,107,.35)}
+button.danger:active{background:rgba(255,107,107,.12)}
+button.ic{border:0;width:36px;height:36px;padding:0;border-radius:50%;color:var(--dim)}
+button.ic svg{width:20px;height:20px}
+button.ic:active{background:rgba(255,255,255,.1);color:var(--text)}
+button.ic.sm{width:32px;height:32px}
+button.ic.sm svg{width:18px;height:18px}
+button.ic.on{color:var(--acc)}
+button.ic.on svg{fill:currentColor}
+button.ic.sq{border:1px solid var(--line2);border-radius:10px;width:36px;height:36px;color:var(--text)}
+button.ic.send{width:38px;height:38px;background:var(--acc);color:var(--ink)}
+button.ic.send:active{background:#e6a557}
+button.ic.send.stop{background:rgba(255,107,107,.16);color:var(--red)}
+button.ic.send svg{width:20px;height:20px;stroke-width:2.2}
+button.ic.down{position:absolute;right:12px;top:-50px;width:40px;height:40px;background:var(--card);border:1px solid var(--line2);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+button.tx{border:0;color:var(--dim);padding:4px 10px;font-size:13px}
+button.tx:active{color:var(--text)}
+button.chip{border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+header button:not(.ic){white-space:nowrap;flex:none;padding:5px 12px;font-size:14px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;background:#18181a;color:var(--text);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(217,145,58,.16)}
+input::placeholder,textarea::placeholder{color:#66666c}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+textarea{resize:vertical}
+label{display:block;margin:20px 2px 6px;font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.03em}
+.hint{color:var(--dim);font-size:13px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.sec{margin:22px 6px 8px;font-size:12px;letter-spacing:.06em}
+.line{display:flex;gap:8px;padding:4px 0}
+.line b{text-align:right;font-weight:600}
+.clip{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.model{display:flex;align-items:center;gap:2px;padding:12px 8px 12px 14px;transition:border-color .15s,background .15s}
+.model:active{background:#232327}
+.model.sel{border-color:var(--acc);background:rgba(217,145,58,.07)}
+.model .tick{color:var(--acc);padding:0 6px;display:flex}
+.grow{flex:1;min-width:0;word-break:break-word}
+.grow b{font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.msg{border-radius:16px;padding:12px 14px;margin-bottom:12px;white-space:pre-wrap;word-break:break-word}
+.ai{background:var(--card);color:#b9b9b9}
+.ai .q{color:#fff}
+.me{background:#8d5a68;margin-left:36px;color:#fff}
+#composer{background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:8px 8px 8px 10px}
+#composer textarea{background:none;border:0;box-shadow:none;max-height:140px;resize:none;padding:2px 6px}
+#composer .row{margin-top:6px;gap:6px;flex-wrap:nowrap}
+#composer #model{flex:1;min-width:0;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis;display:block;text-align:left}
+#composer input.director{margin-bottom:6px;border-color:rgba(217,145,58,.6);padding:7px 12px;font-size:15px}
+.tools{display:flex;justify-content:flex-end;align-items:center;gap:2px;margin:-10px 2px 10px;color:#777;font-size:13px}
+.game{padding:14px 10px 14px 16px;cursor:pointer;transition:background .15s}
+.game:active{background:#232327}
+.game .top{display:flex;align-items:center;gap:8px}
+.game b{font-size:17px;font-weight:600}
+.row.menu[hidden]{display:none}
+#toast{position:fixed;left:16px;right:16px;top:calc(60px + env(safe-area-inset-top));background:rgba(44,44,48,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:14px;padding:11px 14px;display:none;z-index:9;font-size:14px;line-height:1.5}
+.grp-title{margin:24px 6px 8px;font-size:12px;color:var(--dim);letter-spacing:.06em}
+.grp-title:first-child{margin-top:6px}
+.group{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.grp-note{margin:6px 8px 0}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:52px}
+.srow+.srow{border-top:1px solid var(--line)}
+.srow .lab{flex:1;min-width:0}
+.srow .lab b{display:block;font-weight:500;line-height:1.5}
+.srow.col{flex-direction:column;align-items:stretch;gap:8px}
+.srow.nav{cursor:pointer;transition:background .15s}
+.srow.nav:active{background:rgba(255,255,255,.06)}
+.srow .val{color:var(--dim);font-size:15px;max-width:42%}
+.srow .chev{color:#5c5c62;display:flex}
+.srow.danger b{color:var(--red)}
+.step{display:flex;align-items:center;gap:6px}
+.step+.hint{margin-top:6px}
+.step input{width:76px;height:36px;text-align:center;padding:0 4px}
+.srow.wrap{flex-wrap:wrap;row-gap:0}
+.srow .full{flex:0 0 100%;margin-top:-2px;order:5}
+main>label:first-child{margin-top:6px}
+.seg{display:flex;gap:2px;background:#18181a;border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;border-radius:9px;padding:6px 0;color:var(--dim);font-size:14px}
+.seg button.on{background:#2c2c31;color:var(--text);font-weight:600}
+.hero-n{font-size:36px;font-weight:700;line-height:1.2;letter-spacing:-.5px;margin:2px 0 8px}
+.pill{display:inline-block;background:rgba(217,145,58,.13);color:var(--acc);border-radius:999px;padding:3px 12px;font-size:13px}
+.mini{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.mini b{font-weight:600;font-size:15px}
+.bar{height:6px;background:#2a2a2e;border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.bar.bud{height:8px;margin:8px 0 6px}
+.bar.bud i{background:#5fb58a}
+.bar.bud.warn i{background:var(--acc)}
+.bar.bud.over i{background:var(--red)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:12px}
+.chart div{flex:1;max-width:34px;background:#46464d;border-radius:4px 4px 2px 2px;min-height:2px;cursor:pointer}
+.chart div.now{background:var(--acc)}
+.axis{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;margin-top:6px}
+.lrow{cursor:pointer}
+.lrow+.lrow{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.lrow .top{display:flex;align-items:center;gap:8px}
+.lrow .chev{color:#5c5c62;display:flex;transition:transform .2s}
+.lrow.open .chev{transform:rotate(90deg)}
+.detail{margin-top:10px;padding-left:12px;border-left:2px solid var(--line2);color:#c4c4c8;font-size:14px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast"></div>
+<script>
+const API='https://openrouter.ai/api/v1';
+const app=document.getElementById('app');
+let S={games:[],cfg:{model:'',sumModel:'',rate:32,keep:12,len:500,custom:[]},spent:0};
+let models=[],busy=null,summing=false;
+const getKey=()=>{try{return localStorage.getItem('orkey')||''}catch(e){return ''}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* 儲存 */
+let dbp=new Promise((ok,no)=>{const r=indexedDB.open('storyroom-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function load(){try{const db=await dbp;const v=await new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get('state');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});if(v){S=v;}}catch(e){toast('讀取存檔失敗：'+e.message)}}
+async function save(){S.games.forEach(sync);try{const db=await dbp;await new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(JSON.parse(JSON.stringify(S)),'state');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}catch(e){toast('存檔失敗！請先匯出備份')}}
+
+function el(tag,attr={},...kids){const e=document.createElement(tag);for(const k in attr){if(k.startsWith('on'))e[k]=attr[k];else if(k==='class')e.className=attr[k];else if(k==='value')continue;else e.setAttribute(k,attr[k])}e.append(...kids.filter(x=>x!=null));if('value'in attr)e.value=attr.value;return e}
+const btn=(t,fn,c)=>el('button',{onclick:fn,class:c||''},t);
+/* 圖示：統一線條風 */
+const I={back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',more:'<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',refresh:'<path d="M20 11a8 8 0 00-14-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014 4l2-2"/><path d="M20 20v-5h-5"/>',down:'<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',star:'<path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',send:'<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',check:'<path d="M5 12l5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',sliders:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+function ic(n,fn,label,c){const b=el('button',{onclick:fn,class:'ic '+(c||''),'aria-label':label});b.innerHTML=svg(n);return b}
+function ibtn(n,t,fn,c){const b=el('button',{onclick:fn,class:c||''});b.innerHTML=svg(n);b.append(t);return b}
+/* 設定頁元件：分組卡片、列、步進器 */
+const group=(title,rows,note)=>[title?el('div',{class:'grp-title'},title):null,el('div',{class:'group'},...rows),note?el('div',{class:'hint grp-note'},note):null].filter(Boolean);
+const srow=(label,ctl,hint,col)=>el('div',{class:'srow'+(col?' col':'')},el('div',{class:'lab'},el('b',{},label),hint?el('div',{class:'hint'},hint):null),ctl);
+function nav(label,fn,o={}){const r=el('div',{class:'srow nav'+(o.danger?' danger':''),role:'button',tabindex:'0',onclick:fn},el('div',{class:'lab'},el('b',{},label),o.hint?el('div',{class:'hint'},o.hint):null));if(o.val){r.append(el('span',{class:'val clip'},o.val));if(o.hint){r.classList.add('wrap');r.firstChild.lastChild.remove();r.append(el('div',{class:'hint full'},o.hint))}}const c=el('span',{class:'chev'});c.innerHTML=svg('chev');r.append(c);return r}
+function stepper(v,step,min){const i=el('input',{type:'number',inputmode:'decimal',step:'any',value:v});const bump=d=>{i.value=Math.max(min,Math.round(((+i.value||0)+d)*100)/100)};
+  const w=el('div',{class:'step'},ic('minus',()=>bump(-step),'減少','sq'),i,ic('plus',()=>bump(step),'增加','sq'));Object.defineProperty(w,'value',{get:()=>i.value});return w}
+function toast(t){const b=document.getElementById('toast');b.textContent=t;b.style.display='block';clearTimeout(b.h);b.h=setTimeout(()=>b.style.display='none',4500)}
+function screen(title,back,right,body,foot){app.replaceChildren(el('header',{},back?ic('back',back,'返回'):null,el('h1',{},title),...(right||[])),el('main',{},...body),...(foot?[el('footer',{},foot)]:[]))}
+const field=(label,node,hint)=>[el('label',{},label),node,hint?el('div',{class:'hint'},hint):null].filter(Boolean);
+const area=(v,rows,ph)=>el('textarea',{rows,placeholder:ph||'',value:v||''});
+const input=(v,type,ph)=>el('input',{type:type||'text',placeholder:ph||'',value:v??''});
+
+/* 首頁：點遊戲就是開新局 */
+function home(){
+  const list=S.games.map(g=>{
+    const menu=el('div',{class:'row menu',onclick:e=>e.stopPropagation()},btn('紀錄',()=>records(g)),btn('遊戲設定',()=>edit(g)));menu.hidden=true;
+    const more=ic('more',e=>{e.stopPropagation();menu.hidden=!menu.hidden},'更多');
+    return el('div',{class:'card game',onclick:()=>play(g)},el('div',{class:'top'},el('div',{class:'grow'},el('b',{},g.title),el('div',{class:'hint'},`紀錄 ${(g.saves||[]).length} 個`)),more),menu);
+  });
+  if(!getKey())list.unshift(el('div',{class:'card'},'先點右上角的設定圖示，貼上 OpenRouter 金鑰才能玩。'));
+  if(!S.games.length)list.push(el('div',{class:'hint'},'還沒有遊戲，按右上角「新增」。'));
+  if(Date.now()-S.backupAt>7*864e5&&S.games.length)list.unshift(el('div',{class:'card'},'超過一週沒備份了，手機資料一清就全沒了。',
+    el('div',{class:'row'},btn('匯出備份',async()=>{if(await exportAll())home()},'primary'),btn('明天再說',async()=>{S.backupAt=Date.now()-6*864e5;await save();home()}))));
+  screen('說書房',null,[ibtn('plus','新增',()=>edit(null),'primary'),ic('sliders',settings,'設定')],list);
+}
+
+/* 遊戲設定 */
+function edit(g){
+  const t=input(g?.title,'text','遊戲名稱'),p=area(g?.prompt,10,'世界觀、角色、規則，隨你寫'),sc=area(g?.scene,5,'開場的情境描述'),first=area(g?.first,3,'角色的第一句話'),len=stepper(g?.len??500,100,100),maxLen=stepper(g?.maxLen??1000,100,100);
+  screen(g?'遊戲設定':'新增遊戲',home,[btn('儲存',async()=>{
+    if(!t.value.trim()||!p.value.trim())return toast('標題和提示詞要填');
+    let x=g;if(!x){x={id:uid(),msgs:[],cost:0,done:0,mem:blankMem(),prev:null};S.games.push(x)}
+    const n=Math.max(100,Math.round(+len.value)||500);
+    Object.assign(x,{title:t.value.trim(),prompt:p.value,scene:sc.value,first:first.value,len:n,maxLen:Math.max(n,Math.round(+maxLen.value)||1000)});
+    if(!x.msgs.length)open_(x);
+    await save();g?home():chat(x)},'primary')],[
+    ...field('標題',t),...field('提示詞',p,'沒有字數上限，但越長每回合越貴'),...field('初始情境',sc),...field('第一句話',first,'開場白改了，開新局才會生效'),
+    ...field('平常回覆字數',len,'場面簡單時 AI 可以回得更短'),...field('最多回覆字數',maxLen,'複雜場面可以寫到這麼長。字數是大概值，AI 偶爾會超過'),
+    ...(g?group('危險操作',[nav('刪除這個遊戲',async()=>{if(!confirm('確定刪除？紀錄也會一起刪掉，無法復原'))return;S.games=S.games.filter(x=>x!==g);await save();home()},{danger:true,hint:'紀錄也會一起刪掉，無法復原'})]):[])]);
+}
+const blankMem=()=>({plot:'',people:'',state:'',hooks:''});
+function open_(g){const s=[g.scene,g.first].map(x=>(x||'').trim()).filter(Boolean).join('\n\n');if(s)g.msgs.push({role:'assistant',content:s,open:true})}
+
+/* 聊天 */
+function rich(node,text,isUser){
+  const quotes=(n,t)=>t.split(isUser?/(（[^）]*）|\([^)]*\))/:/(「[^」]*」|『[^』]*』)/).forEach((x,i)=>n.append(i%2?el(isUser?'b':'span',{class:'q'},x):x));
+  text.split(/\*\*([^\n]+?)\*\*/).forEach((x,i)=>{if(i%2){const h=el('b',{});quotes(h,x);node.append(h)}else quotes(node,x)});
+}
+function bubble(m){const d=el('div',{class:'msg '+(m.role==='user'?'me':'ai')});rich(d,m.content,m.role==='user');return d}
+/* 捲動：畫面不自己動。底部墊一塊空白，讓重畫前後停在同一個位置 */
+function hold(main,top){const sp=main.querySelector('.spacer');sp.style.height='0px';sp.style.height=Math.max(0,top+main.clientHeight-sp.offsetTop-12)+'px';main.scrollTop=top;main.onscroll()}
+let resume=null; /* 從編輯畫面回來時停在原位 */
+function editMsg(g,i){
+  if(busyNow())return;
+  const m=g.msgs[i],top=app.querySelector('main').scrollTop,t=area(m.content,14);
+  const done=()=>{resume={id:g.id,top};chat(g)};
+  screen('編輯訊息',done,[btn('儲存',async()=>{
+    if(!t.value.trim())return toast('不能是空的');
+    if(g.msgs[i]!==m)return done();
+    m.content=t.value;if(m.vers)m.vers[m.vi].content=t.value;
+    await save();if(i<g.done)toast('這則已經彙總過了，記憶簿要自己改');done()},'primary')],[t]);
+}
+function flip(g,m,step){
+  const i=m.vi+step;if(busy||i<0||i>=m.vers.length)return;
+  m.vi=i;m.content=m.vers[i].content;m.model=m.vers[i].model;save();chat(g);
+}
+/* 收回最後一次發言：連同後面的回覆刪掉，字放回輸入框 */
+async function unsend(g,i){
+  if(busyNow())return;
+  const m=g.msgs[i];
+  if(!confirm(i<g.done?'收回這句和後面的回覆？這段已經彙總過，記憶簿要自己檢查。':'收回這句和後面的回覆？'))return;
+  const reply=g.msgs.slice(i+1).find(x=>x.dir);
+  g.draft=[m.content,(g.draft||'').trim()].filter(Boolean).join('\n');
+  if(reply)g.director=reply.dir;
+  g.msgs.length=i;g.done=Math.min(g.done,i);
+  await save();chat(g);
+  const main=app.querySelector('main'),a=main.querySelectorAll('.msg.ai');
+  hold(main,a.length?Math.max(0,a[a.length-1].offsetTop-12):0);
+}
+function chat(g){
+  const prev=app.querySelector('main'),saved=prev&&prev.dataset.g===g.id?prev.scrollTop:resume?.id===g.id?resume.top:null;
+  resume=null;
+  const body=[];
+  const mineAt=g.msgs.map(m=>m.role).lastIndexOf('user');
+  g.msgs.forEach((m,i)=>{
+    const tools=el('div',{class:'tools '+m.role});
+    if(!busy&&i===g.msgs.length-1&&m.vers?.length>1){tools.append(ic('back',()=>flip(g,m,-1),'上一版','sm'),el('span',{},`${m.vi+1}/${m.vers.length}`),ic('chev',()=>flip(g,m,1),'下一版','sm'))}
+    if(i===mineAt)tools.append(ibtn('undo','收回',()=>unsend(g,i),'tx'));
+    tools.append(ic('edit',()=>editMsg(g,i),'編輯','sm'));
+    if(busy)tools.style.visibility='hidden'; /* 生成中只是藏起來，版面高度不能變 */
+    body.push(el('div',{},bubble(m),tools));
+  });
+  const last=g.msgs[g.msgs.length-1];
+  if(!busy&&last&&!last.open)body.push(el('div',{class:'row'},ibtn('refresh',last.role==='user'?'再送一次':'重新生成',()=>generate(g))));
+  const ta=area('',1,'傳送訊息');ta.value=g.draft||'';if(ta.value)setTimeout(()=>{ta.style.height=ta.scrollHeight+'px'});ta.oninput=()=>{g.draft=ta.value;ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};
+  const wrap=t=>()=>{const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText(t[0]+ta.value.slice(a,b)+t[1],a,b,'end');ta.selectionStart=ta.selectionEnd=a===b?a+1:b+2;ta.focus();ta.oninput()};
+  const send=busy?ic('stop',()=>busy.abort(),'停止','send stop'):ic('send',()=>{const v=ta.value.trim();if(!v)return;if(!ready())return;g.draft='';const l=g.msgs[g.msgs.length-1];if(l){delete l.vers;delete l.vi}g.msgs.push({role:'user',content:v});generate(g)},'送出','send');
+  const dir=el('input',{class:'director',type:'text',placeholder:'只影響下一回合，例如：讓太監更囂張',value:g.director||''});
+  dir.oninput=()=>g.director=dir.value;dir.hidden=!g.director;
+  const dbtn=btn('導演',()=>{dir.hidden=!dir.hidden;if(dir.hidden){g.director=dir.value=''}else dir.focus()},'chip');
+  const sel=btn(shortName(S.cfg.model)||'選模型',()=>picker('model',()=>chat(g)),'chip');sel.id='model';
+  screen(g.title,()=>{if(busy)busy.abort();home()},[btn(g.cur?'另存':'存檔',()=>keep(g)),btn('記憶簿',()=>memory(g))],body,el('div',{id:'composer'},dir,ta,el('div',{class:'row'},sel,dbtn,btn('（）',wrap('（）'),'chip'),btn('「」',wrap('「」'),'chip'),send)));
+  const main=app.querySelector('main'),sp=el('div',{class:'spacer'});main.append(sp);main.dataset.g=g.id;
+  const end=()=>Math.max(0,sp.offsetTop+12-main.clientHeight);
+  const down=ic('down',()=>main.scrollTo({top:end(),behavior:'smooth'}),'跳到最新','down');app.querySelector('footer').append(down);
+  main.onscroll=()=>{down.hidden=main.scrollTop>=end()-40};
+  const ai=main.querySelectorAll('.msg.ai');
+  hold(main,saved??(ai.length?Math.max(0,ai[ai.length-1].offsetTop-12):0));
+}
+function ready(){if(busy)return false;if(!getKey()){toast('還沒填金鑰');settings();return false}if(!S.cfg.model){toast('先選模型');return false}return true}
+
+/* 組合每回合要送出的內容 */
+function memText(m){return [['劇情大綱',m.plot],['人物與關係',m.people],['目前狀態',m.state],['未解伏筆',m.hooks]].filter(x=>x[1]).map(x=>`【${x[0]}】\n${x[1]}`).join('\n\n')}
+function build(g,msgs,director){
+  const fixed=`你是互動文字冒險的主持人，用繁體中文描寫世界和所有 NPC。
+規則：
+- 絕不替玩家的角色說話、做決定或行動。
+- 玩家輸入中，括號內是動作或旁白，「」內是說出口的話。
+- 回覆前先核對記憶與最近劇情：時間、地點、在場人物、傷勢、物品、稱謂必須一致。
+- NPC 只知道他有機會知道的事。
+- 對白用「」。停在玩家可以反應的地方。
+- 回覆長度：平常約 ${g.len} 字，最多不超過 ${g.maxLen} 字。簡單的問答或小動作可以更短，不要為了湊字數重複描寫或硬塞內容；打鬥、揭密、重要轉折等複雜場面才寫長。
+
+以下是這個遊戲的設定：
+${g.prompt}`;
+  const sys=[{type:'text',text:fixed}];
+  if(S.cfg.model.startsWith('anthropic/'))sys[0].cache_control={type:'ephemeral'};
+  if(g.notes?.trim())sys.push({type:'text',text:'玩家指定的重要設定（永遠有效，與記憶衝突時以此為準）：\n'+g.notes.trim()});
+  const mt=memText(g.mem);if(mt)sys.push({type:'text',text:'先前劇情的記憶：\n\n'+mt});
+  const out=[];
+  for(const m of msgs.slice(g.done)){const l=out[out.length-1];if(l&&l.role===m.role)l.content+='\n\n'+m.content;else out.push({role:m.role,content:m.content})}
+  if(!out.length||out[0].role!=='user')out.unshift({role:'user',content:'（開始）'});
+  if(director){if(out[out.length-1].role!=='user')out.push({role:'user',content:'（繼續）'});out[out.length-1].content+=`\n\n（給主持人的場外指示，只影響這一回合，不要在劇情中提及：${director}）`}
+  return [{role:'system',content:sys},...out];
+}
+
+async function call(body,signal,onText){
+  const r=await fetch(API+'/chat/completions',{method:'POST',signal,headers:{Authorization:'Bearer '+getKey(),'Content-Type':'application/json','X-Title':'storyroom'},body:JSON.stringify({...body,stream:true,usage:{include:true}})});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(({401:'金鑰無效',402:'餘額不足或超過金鑰上限',429:'太頻繁，等一下再試'}[r.status]||'錯誤 '+r.status)+(m?'：'+m:''))}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',cost=0,finish='',use=null;
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+    for(const l of lines){if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(d==='[DONE]')continue;let j;try{j=JSON.parse(d)}catch(e){continue}
+      if(j.error)throw new Error(j.error.message);if(j.usage?.cost!=null)cost=j.usage.cost;if(j.usage?.prompt_tokens)use={p:j.usage.prompt_tokens,c:j.usage.completion_tokens||0};const c=j.choices?.[0];if(c?.finish_reason)finish=c.finish_reason;if(c?.delta?.content){text+=c.delta.content;onText&&onText(text)}}}
+  return{text,cost,finish,use};
+}
+
+async function generate(g){
+  if(!ready())return;
+  const last=g.msgs[g.msgs.length-1];const old=last?.role==='assistant'&&!last.open?last:null;
+  const history=old?g.msgs.slice(0,-1):g.msgs;
+  const director=(g.director||'').trim()||old?.dir||'';
+  const add=m=>{if(director)m.dir=director;if(old){const v=old.vers||[{content:old.content,model:old.model}];m.vers=[...v,{content:m.content,model:m.model}].slice(-5);m.vi=m.vers.length-1;g.msgs.pop()}g.msgs.push(m)};
+  const ac=busy=new AbortController();chat(g);save();
+  const main=app.querySelector('main'),was=main.scrollTop;
+  if(old){const a=main.querySelectorAll('.msg.ai');a[a.length-1].parentElement.remove()}
+  const live=el('div',{class:'msg ai'},'…');main.querySelector('.spacer').before(live);
+  /* 送出：停在你剛打的那句；重新生成：停在原地，但不超過新回覆開頭 */
+  const mine=main.querySelectorAll('.msg.me');
+  hold(main,Math.max(0,old?Math.min(was,live.offsetTop-12):mine.length?mine[mine.length-1].offsetTop-12:0));
+  let partial='';const model=S.cfg.model;
+  try{
+    const r=await call({model,messages:build(g,history,director),max_tokens:Math.max(4000,g.maxLen*3)},ac.signal,t=>{partial=t;live.replaceChildren();rich(live,t,false);main.onscroll()});
+    if(!r.text.trim())throw new Error('模型沒有回任何內容，換個模型試試');
+    if(r.use)S.use=r.use;
+    add({role:'assistant',content:r.text,model:shortName(model)});g.director='';spend(g,model,r.cost,true);
+    if(r.finish==='length')toast('回覆被長度上限截斷了');
+  }catch(e){
+    if(e.name==='AbortError'){if(partial)add({role:'assistant',content:partial,model:shortName(model)})}
+    else toast(e.message);
+  }
+  busy=null;await save();
+  if(app.querySelector('main')===main)chat(g);
+  summarize(g);
+}
+
+/* 自動彙總：保留最近 keep 則原文，其餘併入記憶 */
+async function summarize(g,force){
+  if(summing)return;
+  const end=g.msgs.length-S.cfg.keep;
+  if(end-g.done<(force?1:8))return;
+  summing=true;
+  const from=g.done,part=g.msgs.slice(from,end),before=JSON.stringify(g.mem);
+  const prompt=`你負責維護一個文字冒險遊戲的記憶簿。把「新劇情」併入「現有記憶」，只輸出 JSON：{"plot":"","people":"","state":"","hooks":""}
+plot：依時間順序的劇情大綱，條列，舊事件可精簡但不可刪掉重要轉折。
+people：每個人物的身分、稱謂、性格、與玩家的關係、知道哪些事。
+state：最新的時間、地點、在場人物、傷勢、物品、正在做的事。
+hooks：尚未解決的伏筆、約定、威脅。
+人名、數字、物品、身體特徵等細節要保留。不要編造。
+
+現有記憶：
+${before}
+
+新劇情：
+${part.map(m=>(m.role==='user'?'玩家：':'主持人：')+m.content).join('\n\n')}`;
+  try{
+    const sm=S.cfg.sumModel||S.cfg.model;
+    const r=await call({model:sm,messages:[{role:'user',content:prompt}],max_tokens:8000});
+    spend(g,sm,r.cost,false);
+    const j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1));
+    if(!j.plot)throw new Error('格式不對');
+    if(JSON.stringify(g.mem)!==before||g.done!==from||g.msgs.length<end||g.msgs[from]!==part[0])throw new Error('記憶在彙總途中被改過，下回再彙總');
+    g.prev={mem:g.mem,done:g.done};
+    const s=v=>Array.isArray(v)?v.join('\n'):typeof v==='string'?v:v?JSON.stringify(v):'';
+    g.mem={plot:s(j.plot),people:s(j.people),state:s(j.state),hooks:s(j.hooks)};g.done=end;
+    toast('記憶簿已更新');
+  }catch(e){toast('彙總失敗（原文還在，下回再試）：'+e.message)}
+  summing=false;await save();
+}
+
+function memory(g){
+  const f={plot:area(g.mem.plot,9),people:area(g.mem.people,6),state:area(g.mem.state,4),hooks:area(g.mem.hooks,4)};
+  const n=memText(g.mem).length,notes=area(g.notes,4,'例如：明月是二公主、我左手有道疤');
+  screen('記憶簿',()=>chat(g),[btn('儲存',async()=>{for(const k in f)g.mem[k]=f[k].value;g.notes=notes.value;await save();toast('已儲存');chat(g)},'primary')],[
+    el('div',{class:'hint'},`目前 ${n} 字，沒有上限。超過最近 ${S.cfg.keep} 則的舊對話會自動彙總進來，也可以自己改。`),
+    ...field('重要筆記',notes,'每回合都會帶上，不會被彙總壓掉。只屬於這一局'),...field('劇情大綱',f.plot),...field('人物與關係',f.people),...field('目前狀態',f.state),...field('未解伏筆',f.hooks),
+    el('div',{class:'row'},btn('立刻彙總',async()=>{if(!ready())return;if(g.msgs.length-S.cfg.keep<=g.done)return toast('舊對話還不夠，不需要彙總');g.notes=notes.value;toast('彙總中…');await summarize(g,true);memory(g)}),g.prev?btn('還原上一版',async()=>{if(!confirm('回到上次彙總前的記憶？'))return;g.notes=notes.value;g.mem=g.prev.mem;g.done=g.prev.done;g.prev=null;await save();memory(g)}):null)]);
+}
+
+/* 紀錄：只有按過存檔的才留著；g.cur 是目前這局對應的紀錄，之後自動更新 */
+const copy=x=>JSON.parse(JSON.stringify(x));
+const pick=g=>copy({msgs:g.msgs,done:g.done,mem:g.mem,prev:g.prev,notes:g.notes||''});
+const played=x=>!!x&&x.msgs.some(m=>m.role==='user');
+const use=(g,d,cur)=>Object.assign(g,copy({msgs:d.msgs,done:d.done,mem:d.mem,prev:d.prev,notes:d.notes||''}),{cur,draft:'',director:''});
+function sync(g){const r=g.cur&&(g.saves||[]).find(x=>x.id===g.cur);if(!r)return;
+  const d=pick(g);if(JSON.stringify(d)!==JSON.stringify({msgs:r.msgs,done:r.done,mem:r.mem,prev:r.prev,notes:r.notes}))Object.assign(r,d,{time:Date.now()})}
+function record(g,name){g.saves=g.saves||[];const r={id:uid(),name,time:Date.now(),...pick(g)};g.saves.unshift(r);return r}
+async function exportAll(){
+  const f=new File([JSON.stringify(S)],`storyroom-${today()}.json`,{type:'application/json'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){return false}}else el('a',{href:URL.createObjectURL(f),download:f.name}).click();
+  S.backupAt=Date.now();await save();return true;
+}
+function migrate(){S.backupAt=S.backupAt||Date.now();for(const g of S.games){g.len=g.len||S.cfg.len||500;g.maxLen=g.maxLen||(g.len<1000?1000:g.len*2);g.saves=g.saves||[];if(g.cur===undefined)g.cur=played(g)?record(g,'原本的進度').id:null}}
+const when=t=>new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+const busyNow=()=>{if(busy){toast('等回覆完再操作');return true}return false};
+const askName=def=>{const v=window.prompt('幫這個紀錄取名',def);return v===null?null:v.trim()||def};
+
+async function fresh(g){Object.assign(g,{msgs:[],done:0,mem:blankMem(),prev:null,cur:null,stash:null,draft:'',notes:'',director:''});open_(g);await save();chat(g)}
+/* 沒存的那一局暫留一份，開新局前先問 */
+function play(g){
+  if(busyNow())return;
+  const left=!g.cur&&played(g)?pick(g):g.stash;
+  if(!left)return fresh(g);
+  const last=left.msgs[left.msgs.length-1];
+  screen(g.title,home,[],[el('div',{class:'card'},el('b',{},'上一局還沒存'),el('div',{class:'hint clip'},last.content.replace(/\*\*/g,'').slice(-60)),
+    el('div',{class:'row'},btn('繼續上一局',async()=>{use(g,left,null);g.stash=null;await save();chat(g)},'primary'),btn('開新局（丟掉上一局）',()=>fresh(g),'danger')))]);
+}
+async function keep(g){
+  if(busyNow())return;
+  const copying=!!g.cur,n=askName((copying?'另存 ':'紀錄 ')+when(Date.now()));if(n===null)return;
+  const r=record(g,n);if(!copying)g.cur=r.id;
+  await save();toast(copying?'另存了一份':'已存檔，之後會自動更新');chat(g);
+}
+function records(g){
+  const list=[...(g.saves||[])].sort((a,b)=>b.time-a.time);
+  const row=r=>{const last=r.msgs[r.msgs.length-1];
+    const small=(t,label,fn)=>ic(t,e=>{e.stopPropagation();fn()},label);
+    return el('div',{class:'card model',onclick:async()=>{if(busyNow())return;if(!g.cur&&played(g))g.stash=pick(g);use(g,r,r.id);await save();chat(g)}},
+      el('div',{class:'grow'},el('b',{},r.name),el('div',{class:'hint clip'},last?last.content.replace(/\*\*/g,'').slice(-60):'（空的）'),el('div',{class:'hint'},when(r.time))),
+      small('edit','改名',async()=>{const n=askName(r.name);if(n===null)return;r.name=n;await save();records(g)}),
+      small('x','刪除',async()=>{if(!confirm(`刪除「${r.name}」？無法復原`))return;g.saves=g.saves.filter(x=>x!==r);if(g.cur===r.id)Object.assign(g,{msgs:[],done:0,mem:blankMem(),prev:null,cur:null,draft:'',notes:'',director:''});await save();records(g)}))};
+  screen(g.title+'的紀錄',home,[],list.length?list.map(row):[el('div',{class:'hint'},'還沒有紀錄。玩的時候按右上角「存檔」就會出現在這裡。')]);
+}
+
+/* 模型 */
+function shortName(id){return id?id.split('/').pop():''}
+async function getModels(){if(models.length)return;const r=await fetch(API+'/models');if(!r.ok)throw new Error('模型清單讀取失敗');models=(await r.json()).data}
+const FAMILIES=[/^anthropic\/claude-opus[\d.-]*$/,/^anthropic\/claude-sonnet[\d.-]*$/,/^anthropic\/claude-haiku[\d.-]*$/,/^google\/gemini-[\d.]+-pro(-preview)?$/,/^google\/gemini-[\d.]+-flash(-preview)?$/,/^openai\/gpt-[\d.]+(-[a-z]+)?$/,/^deepseek\/deepseek-(chat|v)[\w.-]*$/];
+/* 近 12 個月、只出文字、排除免費版與寫程式專用 */
+function usable(m){const out=m.architecture?.output_modalities;return m.created*1000>Date.now()-365*864e5&&(!out||(out.length===1&&out[0]==='text'))&&!/:free|image|audio|codex|coder|[-\/]code/.test(m.id)&&+m.pricing?.prompt>=0&&+m.pricing?.completion>=0}
+/* 用上一回合的實際字量估價（沒玩過就先假設），不含快取折扣 */
+function price(m){const u=S.use||{p:8000,c:800};return(+m.pricing.prompt*u.p+ +m.pricing.completion*u.c)*S.cfg.rate}
+async function picker(which,back){
+  S.cfg.fav=S.cfg.fav||[];S.cfg.notes=S.cfg.notes||{};
+  const main=el('div',{},'讀取中…');screen(which==='model'?'選擇模型':'彙總用模型',back,[],[main]);
+  try{await getModels()}catch(e){main.textContent=e.message;return}
+  const q=input('','search','搜尋模型，例如 claude、gemini');const list=el('div');let all=false;
+  const card=m=>{const fav=S.cfg.fav.includes(m.id),note=S.cfg.notes[m.id];
+    const star=ic('star',async e=>{e.stopPropagation();S.cfg.fav=fav?S.cfg.fav.filter(x=>x!==m.id):[...S.cfg.fav,m.id];await save();draw()},fav?'取消收藏':'收藏',fav?'on':'');
+    const memo=fav?ic('edit',async e=>{e.stopPropagation();const v=window.prompt('這個模型的備註',note||'');if(v===null)return;S.cfg.notes[m.id]=v.trim();await save();draw()},'改備註'):null;
+    const tick=S.cfg[which]===m.id?el('span',{class:'tick'}):null;if(tick)tick.innerHTML=svg('check');
+    return el('div',{class:'card model'+(S.cfg[which]===m.id?' sel':''),onclick:async()=>{S.cfg[which]=m.id;await save();back()}},
+      el('div',{class:'grow'},el('b',{},m.name.replace(/^[^:]+: /,'')),el('div',{class:'hint'},`約 NT$${price(m).toFixed(2)}／回合${note?' · '+note:''}`)),tick,memo,star)};
+  const section=(title,arr)=>arr.length?[el('div',{class:'hint sec'},title),...arr.map(card)]:[];
+  const byPrice=a=>a.sort((x,y)=>price(x)-price(y));
+  const draw=()=>{const k=q.value.trim().toLowerCase(),ok=models.filter(usable);
+    if(k){const hit=byPrice(ok.filter(m=>(m.id+m.name).toLowerCase().includes(k)));list.replaceChildren(...(hit.length?section('搜尋結果（價格低到高）',hit.slice(0,60)):[el('div',{class:'hint sec'},'找不到，可能是超過一年的舊模型')]));return}
+    const favs=byPrice(models.filter(m=>S.cfg.fav.includes(m.id)));
+    const rec=[];for(const re of FAMILIES){const x=ok.filter(m=>re.test(m.id)).sort((a,b)=>b.created-a.created)[0];if(x&&!S.cfg.fav.includes(x.id))rec.push(x)}
+    const rest=byPrice(ok.filter(m=>!S.cfg.fav.includes(m.id)&&!rec.includes(m)));
+    list.replaceChildren(...(favs.length?section('我的常用',favs):[el('div',{class:'hint sec'},'按 ☆ 可以把模型收藏到最上面')]),...section('推薦（價格低到高）',byPrice(rec)),...(all?section('其他（價格低到高）',rest):[btn(`顯示其他 ${rest.length} 個模型`,()=>{all=true;draw()})]))};
+  q.oninput=draw;main.replaceChildren(q,list);draw();
+}
+
+/* 花費帳本：按日期、遊戲、模型加總，刪紀錄或遊戲也保留 */
+const today=()=>new Date().toLocaleDateString('sv');
+function spend(g,model,usd,isTurn){
+  S.ledger=S.ledger||{};const d=today(),k=[d,g.id,model].join('|');
+  const e=S.ledger[k]=S.ledger[k]||{d,gid:g.id,model,usd:0,chat:0,turns:0};
+  e.game=g.title;e.usd+=usd;if(isTurn){e.chat+=usd;e.turns++}
+}
+let spRange='today';
+function spending(keepTop){
+  const all=Object.values(S.ledger||{}),rate=S.cfg.rate;
+  const nt=u=>'NT$'+(u*rate).toFixed(2),sum=a=>a.reduce((t,e)=>t+e.usd,0);
+  const turns=a=>a.reduce((t,e)=>t+e.turns,0),chatSum=a=>a.reduce((t,e)=>t+e.chat,0);
+  const day=n=>new Date(Date.now()-n*864e5).toLocaleDateString('sv'),md=k=>`${+k.slice(5,7)}/${+k.slice(8)}`;
+  const t0=today(),ym=t0.slice(0,7),from7=day(6);
+  const R={today:['今天',e=>e.d===t0],week:['近7天',e=>e.d>=from7],month:['本月',e=>e.d.slice(0,7)===ym],all:['全部',()=>true]};
+  const cur=all.filter(R[spRange][1]),month=sum(all.filter(R.month[1]));
+  const top0=app.querySelector('main')?.scrollTop||0;
+
+  const seg=el('div',{class:'seg'},...Object.entries(R).map(([k,r])=>btn(r[0],()=>{spRange=k;spending(true)},k===spRange?'on':'')));
+  const n=turns(cur);
+  const hero=el('div',{class:'card'},el('div',{class:'hint'},R[spRange][0]+'花費'),el('div',{class:'hero-n'},nt(sum(cur))),
+    el('div',{class:'pill'},n?`每回合均價 ${nt(chatSum(cur)/n)} · ${n} 回`:'這段時間還沒玩'),
+    el('div',{class:'mini'},...[['今天',R.today],['本月',R.month],['總計',R.all]].map(([l,r])=>el('div',{},el('div',{class:'hint'},l),el('b',{},nt(sum(all.filter(r[1]))))))));
+
+  const bud=S.cfg.budget||0;let budget;
+  if(bud>0){const used=month*rate,p=used/bud;
+    budget=el('div',{class:'card'},el('div',{class:'line'},el('span',{class:'grow'},'本月預算'),el('b',{},`NT$${used.toFixed(0)} / ${bud}`)),
+      el('div',{class:'bar bud'+(p>=1?' over':p>=.8?' warn':'')},el('i',{style:`width:${Math.min(100,p*100)}%`})),
+      el('div',{class:'hint'},p>=1?`已超過 NT$${(used-bud).toFixed(2)}`:`還剩 NT$${(bud-used).toFixed(2)}（用了 ${Math.round(p*100)}%）`))}
+  else budget=el('div',{style:'margin-bottom:10px'},...group(null,[nav('設定每月預算',()=>settings(),{hint:'設定後這裡會顯示用了多少'})]));
+
+  const keys=spRange==='month'?Array.from({length:+t0.slice(8)},(_,i)=>`${ym}-${String(i+1).padStart(2,'0')}`):Array.from({length:spRange==='all'?30:7},(_,i)=>day((spRange==='all'?29:6)-i));
+  const per={};for(const e of all)per[e.d]=(per[e.d]||0)+e.usd;
+  const vals=keys.map(k=>per[k]||0),mx=Math.max(...vals,1e-9);
+  const tip=el('span',{class:'hint'},mx>1e-9?'最高 '+nt(mx):'');
+  const chart=el('div',{class:'card'},el('div',{class:'line'},el('span',{class:'grow'},'每日花費'),tip),
+    el('div',{class:'chart'},...keys.map((k,i)=>el('div',{class:k===t0?'now':'',onclick:()=>{tip.textContent=`${md(k)}　${nt(vals[i])}`},style:`height:${Math.max(2,vals[i]/mx*100)}%`}))),
+    el('div',{class:'axis'},el('span',{},md(keys[0])),el('span',{},md(keys[keys.length-1]))));
+
+  const breakdown=(title,key,name,okey,oname)=>{
+    const m={};for(const e of cur)(m[e[key]]=m[e[key]]||[]).push(e);
+    const rows=Object.values(m).sort((a,b)=>sum(b)-sum(a));if(!rows.length)return [];
+    const total=sum(cur)||1;
+    return [el('div',{class:'hint sec'},title),el('div',{class:'card'},...rows.map(a=>{
+      const o={};for(const e of a)(o[e[okey]]=o[e[okey]]||[]).push(e);
+      const det=el('div',{class:'detail'},...Object.values(o).sort((x,y)=>sum(y)-sum(x)).map(x=>el('div',{class:'line'},el('span',{class:'grow clip'},oname(x[x.length-1])),el('b',{},nt(sum(x))))));det.hidden=true;
+      const chev=el('span',{class:'chev'});chev.innerHTML=svg('chev');
+      const t=turns(a),pc=sum(a)/total*100;
+      const row=el('div',{class:'lrow',onclick:()=>{det.hidden=!det.hidden;row.classList.toggle('open',!det.hidden)}},
+        el('div',{class:'top'},el('b',{class:'grow clip'},name(a[a.length-1])),el('b',{},nt(sum(a))),chev),
+        el('div',{class:'hint'},`${Math.round(pc)}% · `+(t?`${t} 回，每回合 ${nt(chatSum(a)/t)}`:'只有彙總')),
+        el('div',{class:'bar'},el('i',{style:`width:${pc}%`})),det);
+      return row}))]};
+
+  screen('花費紀錄',settings,[],[seg,hero,budget,chart,
+    ...breakdown('各遊戲','gid',e=>e.game,'model',e=>shortName(e.model)),...breakdown('各模型','model',e=>shortName(e.model),'gid',e=>e.game),
+    el('div',{class:'hint sec'},all.length?'點一列可以展開細項。總額包含自動彙總記憶的花費；台幣按設定的匯率換算，不含儲值手續費。':'還沒有紀錄，玩一回合就會出現。')]);
+  if(keepTop)app.querySelector('main').scrollTop=top0;
+}
+
+/* 設定 */
+function settings(){
+  const k=input(getKey(),'password','sk-or-…'),rate=stepper(S.cfg.rate,0.5,1),keep=stepper(S.cfg.keep,1,4),budget=stepper(S.cfg.budget||0,500,0);
+  const keepVals=()=>{try{localStorage.setItem('orkey',k.value.trim())}catch(e){toast('金鑰存不起來，是不是開了私密瀏覽？')}S.cfg.rate=+rate.value||32;S.cfg.budget=Math.max(0,Math.round(+budget.value)||0);S.cfg.keep=Math.max(4,Math.round(+keep.value)||12);return save()};
+  const file=el('input',{type:'file',accept:'.json,application/json',class:'vh'});
+  file.onchange=async()=>{try{const j=JSON.parse(await file.files[0].text());if(!Array.isArray(j.games)||!j.cfg)throw 0;if(!confirm('匯入會蓋掉目前所有遊戲，確定？'))return;S=j;migrate();await save();home()}catch(e){toast('這不是備份檔')}};
+  screen('設定',home,[btn('儲存',async()=>{await keepVals();toast('已儲存');home()},'primary')],[
+    ...group('連線',[srow('OpenRouter 金鑰',k,'只存在這支手機的瀏覽器，不會放進備份檔',true)]),
+    ...group('記憶',[nav('彙總記憶用的模型',async()=>{await keepVals();picker('sumModel',settings)},{val:shortName(S.cfg.sumModel)||'跟聊天相同',hint:'可以選便宜的；太便宜的可能漏細節'}),srow('保留最近幾則原文',keep,'越多記得越細，也越貴')]),
+    ...group('費用',[srow('匯率（台幣／美元）',rate,'換算顯示用，請自己對一下現在匯率'),srow('每月預算（台幣）',budget,'0 表示不設；花費紀錄會顯示用了多少'),nav('花費紀錄',async()=>{await keepVals();spending()})]),
+    ...group('資料',[nav('匯出備份',()=>exportAll())]),
+    ...group('危險操作',[nav('匯入備份',()=>file.click(),{danger:true,hint:'會蓋掉目前所有遊戲'})]),file]);
+}
+
+load().then(async()=>{migrate();await save();home()});
+navigator.storage?.persist?.();
+</script>
+</body>
+</html>
