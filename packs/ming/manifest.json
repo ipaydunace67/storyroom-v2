@@ -1,0 +1,23 @@
+{
+  "id": "ming",
+  "name": "大燕帝國",
+  "positions": ["left", "center", "right"],
+  "backgrounds": [
+    { "id": "wangfu_hall", "name": "武親王府正殿" },
+    { "id": "wangfu_study", "name": "武親王府書房" },
+    { "id": "wangfu_garden", "name": "武親王府花園" },
+    { "id": "wangfu_training", "name": "武親王府演武場" },
+    { "id": "palace_hall", "name": "皇宮大殿" },
+    { "id": "imperial_study", "name": "御書房" },
+    { "id": "empress_palace", "name": "皇后寢宮" },
+    { "id": "yanjing_street", "name": "燕京繁華街市" },
+    { "id": "night_palace_walk", "name": "夜間宮牆長廊" }
+  ],
+  "characters": [
+    { "id": "emperor", "name": "燕景帝・李承乾", "expressions": ["neutral", "happy", "angry", "sad", "surprised"] },
+    { "id": "empress", "name": "周皇后", "expressions": ["neutral", "happy", "angry", "sad", "surprised"] },
+    { "id": "crown_prince", "name": "太子・李承睿", "expressions": ["neutral", "happy", "angry", "sad", "surprised"] },
+    { "id": "eldest_princess", "name": "大皇女・李明珠", "expressions": ["neutral", "happy", "angry", "sad", "surprised"] },
+    { "id": "young_princess", "name": "二皇女・李明月", "expressions": ["neutral", "happy", "angry", "sad", "surprised"] }
+  ]
+}
